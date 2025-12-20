@@ -4,23 +4,26 @@
   <meta charset="UTF-8" />
   <title>Mapa de Força Monetária</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  
-  <!-- Leaflet CSS -->
+
+  <!-- Leaflet CSS (SEM integrity para evitar bloqueio no GitHub Pages) -->
   <link
     rel="stylesheet"
     href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css"
-    integrity="sha256-sA+qJ4P9aKKcRvaQpO9przWcC9iYqJxtIQZX4+PQ2xw="
-    crossorigin=""
   />
+
   <style>
     body, html {
-      margin: 0; padding: 0; height: 100%;
+      margin: 0;
+      padding: 0;
+      height: 100%;
       font-family: Arial, sans-serif;
     }
+
     #map {
       height: 100vh;
       width: 100%;
     }
+
     .legend {
       background: white;
       padding: 10px;
@@ -33,6 +36,7 @@
       left: 30px;
       z-index: 1000;
     }
+
     .legend .color-box {
       display: inline-block;
       width: 20px;
@@ -42,37 +46,36 @@
     }
   </style>
 </head>
+
 <body>
+
   <div id="map"></div>
+
   <div class="legend">
-    <div><span class="color-box" style="background: #006400"></span>Verde Forte (moeda muito forte)</div>
-    <div><span class="color-box" style="background: #90ee90"></span>Verde Claro (moeda forte moderada)</div>
-    <div><span class="color-box" style="background: #f08080"></span>Vermelho Claro (moeda fraca moderada)</div>
-    <div><span class="color-box" style="background: #8b0000"></span>Vermelho Forte (moeda muito fraca)</div>
+    <div><span class="color-box" style="background:#006400"></span> Verde Forte (moeda muito forte)</div>
+    <div><span class="color-box" style="background:#90ee90"></span> Verde Claro (moeda forte moderada)</div>
+    <div><span class="color-box" style="background:#f08080"></span> Vermelho Claro (moeda fraca moderada)</div>
+    <div><span class="color-box" style="background:#8b0000"></span> Vermelho Forte (moeda muito fraca)</div>
   </div>
 
-  <!-- Leaflet JS -->
-  <script
-    src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"
-    integrity="sha256-o9N1j6M7oAzmjPrTMwZ30g28VHYlXMcjXwZ8a5L8oMU="
-    crossorigin=""
-  ></script>
+  <!-- Leaflet JS (SEM integrity para evitar bloqueio no GitHub Pages) -->
+  <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
 
   <script>
-    // Criar mapa e centralizar no mundo
+    // Inicializa o mapa centralizado no mundo
     const map = L.map('map').setView([20, 0], 2);
 
-    // Tiles gratuitos OpenStreetMap
+    // Tiles do OpenStreetMap
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 5,
-      attribution: '&copy; OpenStreetMap contributors',
+      attribution: '&copy; OpenStreetMap contributors'
     }).addTo(map);
 
-    // Definir cores para força monetária (exemplo fixo)
-    const forçaMoeda = {
-      USD: '#006400', // verde forte
-      EUR: '#90ee90', // verde claro
-      GBP: '#f08080', // vermelho claro
+    // Força monetária (exemplo fixo)
+    const forcaMoeda = {
+      USD: '#006400',
+      EUR: '#90ee90',
+      GBP: '#f08080',
       CHF: '#90ee90',
       JPY: '#006400',
       AUD: '#f08080',
@@ -80,40 +83,44 @@
       NZD: '#f08080'
     };
 
-    // Definir localizações aproximadas para os marcadores (latitude, longitude)
+    // Coordenadas aproximadas por moeda
     const moedas = {
-      USD: { name: 'Dólar Americano', coords: [38, -97] },
-      CAD: { name: 'Dólar Canadense', coords: [56, -106] },
-      EUR: { name: 'Euro', coords: [50, 10] },
-      CHF: { name: 'Franco Suíço', coords: [47, 8] },
-      GBP: { name: 'Libra Esterlina', coords: [55, -3] },
-      JPY: { name: 'Iene Japonês', coords: [36, 138] },
-      AUD: { name: 'Dólar Australiano', coords: [-25, 135] },
-      NZD: { name: 'Dólar Neozelandês', coords: [-45, 170] }
+      USD: { nome: 'Dólar Americano', coords: [38, -97] },
+      CAD: { nome: 'Dólar Canadense', coords: [56, -106] },
+      EUR: { nome: 'Euro', coords: [50, 10] },
+      CHF: { nome: 'Franco Suíço', coords: [47, 8] },
+      GBP: { nome: 'Libra Esterlina', coords: [55, -3] },
+      JPY: { nome: 'Iene Japonês', coords: [36, 138] },
+      AUD: { nome: 'Dólar Australiano', coords: [-25, 135] },
+      NZD: { nome: 'Dólar Neozelandês', coords: [-45, 170] }
     };
 
-    // Adicionar marcadores para cada moeda
-    Object.keys(moedas).forEach(code => {
-      const moeda = moedas[code];
-      const cor = forçaMoeda[code] || '#ccc';
+    // Adiciona os marcadores
+    Object.keys(moedas).forEach(codigo => {
+      const moeda = moedas[codigo];
+      const cor = forcaMoeda[codigo] || '#cccccc';
+
       const marker = L.circleMarker(moeda.coords, {
-        radius: 20,
+        radius: 18,
         fillColor: cor,
-        color: '#555',
+        color: '#444',
         weight: 1,
-        opacity: 1,
-        fillOpacity: 0.8
+        fillOpacity: 0.85
       }).addTo(map);
-      
-      marker.bindPopup(`<b>${moeda.name} (${code})</b><br>Força da moeda: exemplo`);
-      
-      marker.on('mouseover', function (e) {
+
+      marker.bindPopup(
+        `<b>${moeda.nome} (${codigo})</b><br>Força da moeda: exemplo`
+      );
+
+      marker.on('mouseover', function () {
         this.openPopup();
       });
-      marker.on('mouseout', function (e) {
+
+      marker.on('mouseout', function () {
         this.closePopup();
       });
     });
   </script>
+
 </body>
 </html>
