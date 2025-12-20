@@ -5,11 +5,8 @@
   <title>Mapa de Força Monetária</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 
-  <!-- Leaflet CSS (SEM integrity para evitar bloqueio no GitHub Pages) -->
-  <link
-    rel="stylesheet"
-    href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css"
-  />
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.3/dist/leaflet.css" />
 
   <style>
     body, html {
@@ -23,7 +20,6 @@
       height: 100vh;
       width: 100%;
     }
-
     .legend {
       background: white;
       padding: 10px;
@@ -36,7 +32,6 @@
       left: 30px;
       z-index: 1000;
     }
-
     .legend .color-box {
       display: inline-block;
       width: 20px;
@@ -46,80 +41,95 @@
     }
   </style>
 </head>
-
 <body>
 
   <div id="map"></div>
 
   <div class="legend">
-    <div><span class="color-box" style="background:#006400"></span> Verde Forte (moeda muito forte)</div>
-    <div><span class="color-box" style="background:#90ee90"></span> Verde Claro (moeda forte moderada)</div>
-    <div><span class="color-box" style="background:#f08080"></span> Vermelho Claro (moeda fraca moderada)</div>
-    <div><span class="color-box" style="background:#8b0000"></span> Vermelho Forte (moeda muito fraca)</div>
+    <div><span class="color-box" style="background:#006400"></span>Verde Forte (moeda muito forte)</div>
+    <div><span class="color-box" style="background:#90ee90"></span>Verde Claro (moeda forte moderada)</div>
+    <div><span class="color-box" style="background:#f08080"></span>Vermelho Claro (moeda fraca moderada)</div>
+    <div><span class="color-box" style="background:#8b0000"></span>Vermelho Forte (moeda muito fraca)</div>
   </div>
 
-  <!-- Leaflet JS (SEM integrity para evitar bloqueio no GitHub Pages) -->
+  <!-- Leaflet JS -->
   <script src="https://unpkg.com/leaflet@1.9.3/dist/leaflet.js"></script>
 
   <script>
-    // Inicializa o mapa centralizado no mundo
-    const map = L.map('map').setView([20, 0], 2);
 
-    // Tiles do OpenStreetMap
+    const map = L.map('map').setView([20,0], 2);
+
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 5,
       attribution: '&copy; OpenStreetMap contributors'
     }).addTo(map);
 
-    // Força monetária (exemplo fixo)
-    const forcaMoeda = {
+    // Exemplo de cores por moeda (você pode depois fazer dinâmico)
+    const colorByCode = {
       USD: '#006400',
+      CAD: '#8b0000',
       EUR: '#90ee90',
-      GBP: '#f08080',
       CHF: '#90ee90',
+      GBP: '#f08080',
       JPY: '#006400',
       AUD: '#f08080',
-      CAD: '#8b0000',
       NZD: '#f08080'
     };
 
-    // Coordenadas aproximadas por moeda
-    const moedas = {
-      USD: { nome: 'Dólar Americano', coords: [38, -97] },
-      CAD: { nome: 'Dólar Canadense', coords: [56, -106] },
-      EUR: { nome: 'Euro', coords: [50, 10] },
-      CHF: { nome: 'Franco Suíço', coords: [47, 8] },
-      GBP: { nome: 'Libra Esterlina', coords: [55, -3] },
-      JPY: { nome: 'Iene Japonês', coords: [36, 138] },
-      AUD: { nome: 'Dólar Australiano', coords: [-25, 135] },
-      NZD: { nome: 'Dólar Neozelandês', coords: [-45, 170] }
+    // Função para estilo default dos polígonos
+    function styleDefault(feature) {
+      return {
+        fillColor: colorByCode[feature.properties.code] || '#ccc',
+        weight: 1,
+        opacity: 1,
+        color: '#444',
+        fillOpacity: 0.7
+      };
+    }
+
+    // Destaque no hover
+    function highlight(e) {
+      const layer = e.target;
+      layer.setStyle({
+        weight: 3,
+        color: '#fff',
+        fillOpacity: 1
+      });
+      layer.bringToFront();
+    }
+
+    // Reset estilo ao tirar hover
+    function resetHighlight(e) {
+      geojson.resetStyle(e.target);
+    }
+
+    // Tooltip ao passar mouse
+    function onEachFeature(feature, layer) {
+      layer.on({
+        mouseover: highlight,
+        mouseout: resetHighlight,
+      });
+
+      const info = `<b>${feature.properties.name} (${feature.properties.code})</b><br>Força: ${feature.properties.strength}`;
+      layer.bindTooltip(info);
+    }
+
+    let geojson;
+
+    // Aqui você precisa apontar para um GeoJSON com os países/regiões
+    // Por enquanto eu coloco um objeto vazio
+    const dataGeoJSON = {
+      "type": "FeatureCollection",
+      "features": [
+        // Cada objeto tem que ser um Feature com propriedades {code, name, strength} e geometry real
+      ]
     };
 
-    // Adiciona os marcadores
-    Object.keys(moedas).forEach(codigo => {
-      const moeda = moedas[codigo];
-      const cor = forcaMoeda[codigo] || '#cccccc';
+    geojson = L.geoJson(dataGeoJSON, {
+      style: styleDefault,
+      onEachFeature: onEachFeature
+    }).addTo(map);
 
-      const marker = L.circleMarker(moeda.coords, {
-        radius: 18,
-        fillColor: cor,
-        color: '#444',
-        weight: 1,
-        fillOpacity: 0.85
-      }).addTo(map);
-
-      marker.bindPopup(
-        `<b>${moeda.nome} (${codigo})</b><br>Força da moeda: exemplo`
-      );
-
-      marker.on('mouseover', function () {
-        this.openPopup();
-      });
-
-      marker.on('mouseout', function () {
-        this.closePopup();
-      });
-    });
   </script>
 
 </body>
